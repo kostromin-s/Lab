@@ -1,0 +1,55 @@
+datasets:
+  _target_: gfmrag.datasets.KGDataset
+  cfgs:
+    force_rebuild: false
+    root: ./data
+    text_emb_model_cfgs: ${text_emb_model}
+  train_names:
+  - data_name
+  valid_names: []
+defaults:
+- _self_
+- text_emb_model: mpnet
+hydra:
+  run:
+    dir: outputs/kg_pretrain/${now:%Y-%m-%d}/${now:%H-%M-%S}
+model:
+  _target_: gfmrag.models.QueryGNN
+  entity_model:
+    _target_: gfmrag.ultra.models.EntityNBFNet
+    aggregate_func: sum
+    hidden_dims:
+    - 512
+    - 512
+    - 512
+    - 512
+    - 512
+    - 512
+    input_dim: 512
+    layer_norm: true
+    message_func: distmult
+    short_cut: true
+optimizer:
+  _target_: torch.optim.AdamW
+  lr: 0.0005
+seed: 1024
+task:
+  adversarial_temperature: 1
+  metric:
+  - mr
+  - mrr
+  - hits@1
+  - hits@3
+  - hits@10
+  num_negative: 128
+  strict_negative: true
+train:
+  batch_per_epoch: null
+  batch_size: 1
+  checkpoint: null
+  fast_test: 500
+  log_interval: 100
+  num_epoch: 5
+  save_best_only: false
+  save_pretrained: false
+  timeout: 60
